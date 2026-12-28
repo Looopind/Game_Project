@@ -4,14 +4,15 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 
+import game_package.Platform.Direction;
+
 public class Player {
-    static int[] location; // x, y -> Point of LeftBottom
-    static int[] size; // width, height
+    int[] location; // x, y -> Point of LeftBottom
+    int[] size; // width, height
     int life;
-    static int stepSize;
-    static boolean[] isActing; // LEFT, RIGHT, JUMP
-    static boolean isJumpable;
-    static ArrayList<Platform> platforms;
+    int stepSize;
+    boolean[] isActing; // LEFT, RIGHT, JUMP
+    boolean isJumpable;
 
     public Player() {
         location = new int[] { 0, 0 };
@@ -20,7 +21,6 @@ public class Player {
         stepSize = 25;
         isActing = new boolean[] { false, false, false };
         isJumpable = true;
-        platforms = new ArrayList<>();
     }
 
     public Player(int[] firstLocation, int[] playerSize) {
@@ -39,15 +39,6 @@ public class Player {
         KeyAdapter keySet = new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
-                //ERROR
-                for (Platform target : platforms) {
-                    System.out.println(".");
-                    if (target.isCollided(Player.this)) {
-                        System.out.println("Collided");
-                        return;
-                    }
-                }
-
                 switch (e.getKeyCode()) {
                     case KeyEvent.VK_A: // LEFT
                         isActing[0] = true;
@@ -81,20 +72,31 @@ public class Player {
         return keySet;
     }
 
-    public static void move() {
+    public void move(ArrayList<Platform> platforms) {
         if (isActing[0]) { // isLEFT
+            for (Platform p : platforms) {
+                if (p.isCollided(Player.this, Direction.LEFT)) {
+                    isActing[0] = false;
+                    return;
+                }
+            }
             location[0] -= 25;
         }
         if (isActing[1]) { // isRIGHT
+            for (Platform p : platforms) {
+                if (p.isCollided(Player.this, Direction.RIGHT)) {
+                    isActing[1] = false;
+                    return;
+                }
+            }
             location[0] += 25;
         }
         if (isActing[2] && isJumpable) { // isJump
             jump().start();
         }
-
     }
 
-    public static Thread jump() {
+    public Thread jump() {
         Thread jumpThread = new Thread(new Runnable() {
             @Override
             public void run() {

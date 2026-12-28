@@ -1,5 +1,7 @@
 package game_package;
 
+import game_package.Platform.Direction;
+
 public class Platform {
     int[] location; // x, y -> Point of LeftBottom
     int[] size; // width, height
@@ -17,17 +19,48 @@ public class Platform {
         this.label = label;
     }
 
-    public boolean isCollided(Player player) {
-        boolean Collided = false;
-        Player tester = new Player(
-                new int[] { player.location[0] - player.stepSize, player.location[1] + player.stepSize }, player.size);
+    public boolean isCollided(Player player, Direction dir) { // Left:0, Right:1, Bottom:2, Top:3
+        boolean result = false;
+        int margin = player.stepSize;
 
-        if (tester.location[0] < location[0] + size[0] && tester.location[0] + tester.size[0] > location[0]) { // x
-            if (tester.location[1] < location[1] + size[1] && tester.location[1] + tester.size[1] > location[1]) { // y
-                System.out.println("Collided with" + label);
-                Collided = true;
-            }
+        int testerX = 0;
+        int testerY = 0;    
+        switch (dir) {
+
+            case Direction.LEFT:
+                testerX = player.location[0] - margin;
+                break;
+            case Direction.RIGHT:
+                testerX = player.location[0] + player.size[0] + margin;
+                break;
+            case Direction.BOTTOM:
+                if (player.location[1] - margin < location[1] + size[1]) {
+                    System.out.println("BOTTOM");
+                    result = true;
+                }
+                break;
+            case Direction.TOP:
+                if (player.location[1] + player.size[1] + margin > location[1]) {
+                    System.out.println("TOP");
+                    result = true;
+                }
+                break;
+            default:
+                System.out.println("ERROR: Wrong Input Direction.");
+                return false;
         }
-        return Collided;
+        //Need To Develop
+        if (testerX > location[0] && testerX < location[0] + size[0]) {
+            System.out.println("X");
+            result = true;
+        }
+        return result;
+    }
+
+    public enum Direction {
+        LEFT,
+        RIGHT,
+        BOTTOM,
+        TOP;
     }
 }

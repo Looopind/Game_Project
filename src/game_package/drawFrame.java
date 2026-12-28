@@ -18,7 +18,7 @@ public class drawFrame extends JFrame {
     Thread gameLoop;
 
     Player player;
-    ArrayList<Platform> platforms;
+    ArrayList<Platform> platforms = new ArrayList<>();
 
     public drawFrame(int width, int height) {
         WIDTH = width;
@@ -26,8 +26,8 @@ public class drawFrame extends JFrame {
 
         // Game_Components
         gameLoop = new Thread(initLoop(tick));
-        initPlayer();
         initPlatforms();
+        initPlayer();
 
         // Frame and Canvas
         buffer = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
@@ -73,16 +73,21 @@ public class drawFrame extends JFrame {
         bg.fillRect(0, 0, WIDTH, HEIGHT);
 
         // Objects
-        //platforms
-        bg.setColor(Color.GREEN);
-        for(Platform platform: platforms) {
-            bg.fillRect(platform.location[0], platform.location[1], platform.size[0], platform.size[1]);
+        // platforms
+        for (Platform platform : platforms) {
+            bg.setColor(Color.GREEN);
+            bg.fillRect(platform.location[0], platform.location[1] - platform.size[1], platform.size[0],
+                    platform.size[1]);
             bg.setColor(Color.BLACK);
-            bg.drawString(platform.label, platform.location[0]+platform.size[0]/2, platform.location[1]+platform.size[1]/2);
+            bg.drawString(platform.label, platform.location[0] + platform.size[0] / 2,
+                    platform.location[1] + platform.size[1] / 2);
+            bg.fillOval(platform.location[0], platform.location[1], 5, 5);
         }
         // player
         bg.setColor(Color.RED);
-        bg.fillRect(player.location[0], player.location[1], player.size[0], player.size[1]);
+        bg.fillRect(player.location[0], player.location[1] - player.size[1], player.size[0], player.size[1]);
+        bg.setColor(Color.CYAN);
+        bg.fillOval(player.location[0], player.location[1], 5, 5);
         // System.out.println("player: "+player.location[0]+", "+player.location[1]);
 
         Screen.repaint();
@@ -93,7 +98,7 @@ public class drawFrame extends JFrame {
             @Override
             public void run() {
                 while (true) {
-                    player.move();
+                    player.move(platforms);
                     paintObjects();
                     try {
                         gameLoop.sleep(tick);
@@ -112,12 +117,11 @@ public class drawFrame extends JFrame {
     }
 
     public void initPlatforms() {
-        platforms = new ArrayList<>();
-        
-        Platform platform = new Platform(new int[] {100, 300}, new int[] {100, 50}, "A");
-        platforms.add(platform);
+        Platform platformA = new Platform(new int[] { 100, 300 }, new int[] { 100, 50 }, "A");
+        platforms.add(platformA);
 
-        player.platforms = platforms;
+        Platform platformB = new Platform(new int[] { 800, 300 }, new int[] { 50, 50 }, "B");
+        platforms.add(platformB);
     }
 
     public static void main(String[] args) {
