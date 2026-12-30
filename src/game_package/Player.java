@@ -11,6 +11,8 @@ public class Player {
     int stepSize;
     boolean[] isActing; // LEFT, RIGHT, JUMP
     boolean isJumpable;
+    boolean isFalling;
+    int vy;
 
     public Player() {
         location = new int[] { 0, 0 };
@@ -19,6 +21,8 @@ public class Player {
         stepSize = 25;
         isActing = new boolean[] { false, false, false };
         isJumpable = true;
+        isFalling = true;
+        vy = 0;
     }
 
     public Player(int[] firstLocation, int[] playerSize, int stepSize) {
@@ -71,6 +75,23 @@ public class Player {
     }
 
     public void move(ArrayList<Platform> platforms) {
+        //Gravity
+        for (Platform p : platforms) {
+            if (((p.location[1] - p.size[1] < location[1] + 5) && (p.location[1] > location[1] + 5))
+                    && ((location[0] > p.location[0]) && (location[0] < p.location[0] + p.size[0]))) {
+                isFalling = false;
+                vy = 0;
+                break;
+            }
+            isFalling = true;
+        }
+
+        if (isFalling) {
+            location[1] += vy;
+            vy++;
+        }
+
+        //Walk
         if (isActing[0]) { // isLEFT
             for (Platform p : platforms) {
                 if (p.isBlocked(this, true)) {
@@ -89,6 +110,8 @@ public class Player {
             }
             location[0] += stepSize;
         }
+
+        //Jump
         if (isActing[2] && isJumpable) { // isJump
             jump().start();
         }
@@ -99,10 +122,11 @@ public class Player {
             @Override
             public void run() {
                 isJumpable = false;
-                int vy = 50;
-                for (int i = 0; i < 11; i++) {
-                    location[1] -= vy;
-                    vy -= 10;
+                isFalling = false;
+                int a = 50;
+                for (int i = 0; i < 10; i++) {
+                    location[1] -= a;
+                    a -= 5;
                     try {
                         Thread.sleep(100);
                     } catch (Exception e) {

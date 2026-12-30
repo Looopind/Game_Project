@@ -1,9 +1,12 @@
 package game_package;
 
+import java.awt.Button;
 import java.awt.Canvas;
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Insets;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 
@@ -41,6 +44,13 @@ public class drawFrame extends JFrame {
     }
 
     public void initFrame(Insets insets) {
+        // Frame
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setResizable(false);
+        setLocationRelativeTo(null);
+        setTitle("THE GAME: Like SKULL");
+        setLayout(null);
+
         // Accurate Size
         setSize(insets.left + WIDTH + insets.right, insets.top + HEIGHT + insets.bottom);
         System.out.println("FRAME_SIZE: " + getWidth() + ", " + getHeight());
@@ -60,11 +70,18 @@ public class drawFrame extends JFrame {
         System.out.println("SCREEN_SIZE: " + Screen.getWidth() + ", " + Screen.getHeight());
         add(Screen);
 
-        // Function
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setResizable(false);
-        setLocationRelativeTo(null);
-        setTitle("THE GAME: Like SKULL");
+
+        Button homeButton = new Button("Home");
+        homeButton.setBounds(WIDTH/2, HEIGHT/2, 30, 30);
+        homeButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent arg0) {
+                System.out.println("Home");
+                player.location[0] = WIDTH/2;
+                player.location[1] = HEIGHT/2;
+            }
+        });
+        add(homeButton);
     }
 
     public void paintObjects() {
@@ -79,8 +96,7 @@ public class drawFrame extends JFrame {
             bg.fillRect(platform.location[0], platform.location[1] - platform.size[1], platform.size[0],
                     platform.size[1]);
             bg.setColor(Color.BLACK);
-            bg.drawString(platform.label, platform.location[0] + (int)(platform.size[0]*0.5),
-                    platform.location[1] + (int)(platform.size[1]*0.5));
+            bg.drawString(platform.label, platform.location[0], platform.location[1]);
         }
         // player
         bg.setColor(Color.RED);
@@ -93,7 +109,7 @@ public class drawFrame extends JFrame {
     public Runnable initLoop(int tick) {
         Runnable task = new Runnable() {
             public void run() {
-                while(true) {
+                while (true) {
                     player.move(platforms);
                     paintObjects();
                     try {
@@ -113,13 +129,16 @@ public class drawFrame extends JFrame {
     }
 
     public void initPlatforms() {
-        Platform platformA = new Platform(new int[] { 100, 300 }, new int[] { 100, 50 }, "A");
-        platforms.add(platformA);
+        Platform Ground = new Platform(new int[] { 0, HEIGHT }, new int[] { WIDTH, 50 }, "GROUND");
+        platforms.add(Ground);
 
-        Platform platformB = new Platform(new int[] { 800, 300 }, new int[] { 50, 50 }, "B");
-        platforms.add(platformB);
+        Platform Frame_Left = new Platform(new int[] { 0, HEIGHT }, new int[] { 10, HEIGHT }, "L");
+        platforms.add(Frame_Left);
 
-        Platform platformC = new Platform(new int[] {50, 50}, new int[] {200, 400}, "C");
+        Platform Frame_Right = new Platform(new int[] { WIDTH - 10, HEIGHT }, new int[] { 10, HEIGHT }, "R");
+        platforms.add(Frame_Right);
+
+        Platform platformC = new Platform(new int[] { 50, 550 }, new int[] { 200, 50 }, "C");
         platforms.add(platformC);
     }
 

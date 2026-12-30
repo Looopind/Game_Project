@@ -19,10 +19,11 @@ public class Platform {
 
     public boolean isBlocked(Player player, boolean isLeft) {
         int testerX;
+        int margin = 10;
         if (isLeft) {
-            testerX = player.location[0] - player.stepSize;
+            testerX = player.location[0] - margin;
         } else {
-            testerX = player.location[0] + player.size[0] + player.stepSize;
+            testerX = player.location[0] + player.size[0] + margin;
         }
 
         if ((location[1] - size[1] < player.location[1]) && (location[1] > player.location[1] - player.size[1])) {
@@ -33,4 +34,5 @@ public class Platform {
         }
         return false;
     }
+
 }
