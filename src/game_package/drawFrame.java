@@ -15,7 +15,7 @@ public class drawFrame extends JFrame {
     Canvas Screen;
     BufferedImage buffer;
     Graphics bg;
-    Thread gameLoop;
+    Thread gameLoop, paintLoop;
 
     Player player;
     ArrayList<Platform> platforms = new ArrayList<>();
@@ -79,15 +79,12 @@ public class drawFrame extends JFrame {
             bg.fillRect(platform.location[0], platform.location[1] - platform.size[1], platform.size[0],
                     platform.size[1]);
             bg.setColor(Color.BLACK);
-            bg.drawString(platform.label, platform.location[0] + platform.size[0] / 2,
-                    platform.location[1] + platform.size[1] / 2);
-            bg.fillOval(platform.location[0], platform.location[1], 5, 5);
+            bg.drawString(platform.label, platform.location[0] + (int)(platform.size[0]*0.5),
+                    platform.location[1] + (int)(platform.size[1]*0.5));
         }
         // player
         bg.setColor(Color.RED);
         bg.fillRect(player.location[0], player.location[1] - player.size[1], player.size[0], player.size[1]);
-        bg.setColor(Color.CYAN);
-        bg.fillOval(player.location[0], player.location[1], 5, 5);
         // System.out.println("player: "+player.location[0]+", "+player.location[1]);
 
         Screen.repaint();
@@ -95,24 +92,23 @@ public class drawFrame extends JFrame {
 
     public Runnable initLoop(int tick) {
         Runnable task = new Runnable() {
-            @Override
             public void run() {
-                while (true) {
+                while(true) {
                     player.move(platforms);
                     paintObjects();
                     try {
-                        gameLoop.sleep(tick);
+                        Thread.sleep(tick);
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
                 }
-            }
+            };
         };
         return task;
     }
 
     public void initPlayer() {
-        player = new Player(new int[] { WIDTH / 2, HEIGHT / 2 }, new int[] { 50, 100 });
+        player = new Player(new int[] { WIDTH / 2, HEIGHT / 2 }, new int[] { 50, 100 }, 30);
         addKeyListener(player.getKeySetting());
     }
 
@@ -122,6 +118,9 @@ public class drawFrame extends JFrame {
 
         Platform platformB = new Platform(new int[] { 800, 300 }, new int[] { 50, 50 }, "B");
         platforms.add(platformB);
+
+        Platform platformC = new Platform(new int[] {50, 50}, new int[] {200, 400}, "C");
+        platforms.add(platformC);
     }
 
     public static void main(String[] args) {

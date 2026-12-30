@@ -4,8 +4,6 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 
-import game_package.Platform.Direction;
-
 public class Player {
     int[] location; // x, y -> Point of LeftBottom
     int[] size; // width, height
@@ -23,11 +21,11 @@ public class Player {
         isJumpable = true;
     }
 
-    public Player(int[] firstLocation, int[] playerSize) {
+    public Player(int[] firstLocation, int[] playerSize, int stepSize) {
         this();
         location = firstLocation;
         size = playerSize;
-        stepSize = playerSize[0] / 2;
+        this.stepSize = stepSize;
     }
 
     public Player(int[] firstLocation) {
@@ -75,21 +73,21 @@ public class Player {
     public void move(ArrayList<Platform> platforms) {
         if (isActing[0]) { // isLEFT
             for (Platform p : platforms) {
-                if (p.isCollided(Player.this, Direction.LEFT)) {
+                if (p.isBlocked(this, true)) {
                     isActing[0] = false;
                     return;
                 }
             }
-            location[0] -= 25;
+            location[0] -= stepSize;
         }
         if (isActing[1]) { // isRIGHT
             for (Platform p : platforms) {
-                if (p.isCollided(Player.this, Direction.RIGHT)) {
+                if (p.isBlocked(this, false)) {
                     isActing[1] = false;
                     return;
                 }
             }
-            location[0] += 25;
+            location[0] += stepSize;
         }
         if (isActing[2] && isJumpable) { // isJump
             jump().start();

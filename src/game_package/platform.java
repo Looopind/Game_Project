@@ -1,7 +1,5 @@
 package game_package;
 
-import game_package.Platform.Direction;
-
 public class Platform {
     int[] location; // x, y -> Point of LeftBottom
     int[] size; // width, height
@@ -19,48 +17,20 @@ public class Platform {
         this.label = label;
     }
 
-    public boolean isCollided(Player player, Direction dir) { // Left:0, Right:1, Bottom:2, Top:3
-        boolean result = false;
-        int margin = player.stepSize;
-
-        int testerX = 0;
-        int testerY = 0;    
-        switch (dir) {
-
-            case Direction.LEFT:
-                testerX = player.location[0] - margin;
-                break;
-            case Direction.RIGHT:
-                testerX = player.location[0] + player.size[0] + margin;
-                break;
-            case Direction.BOTTOM:
-                if (player.location[1] - margin < location[1] + size[1]) {
-                    System.out.println("BOTTOM");
-                    result = true;
-                }
-                break;
-            case Direction.TOP:
-                if (player.location[1] + player.size[1] + margin > location[1]) {
-                    System.out.println("TOP");
-                    result = true;
-                }
-                break;
-            default:
-                System.out.println("ERROR: Wrong Input Direction.");
-                return false;
+    public boolean isBlocked(Player player, boolean isLeft) {
+        int testerX;
+        if (isLeft) {
+            testerX = player.location[0] - player.stepSize;
+        } else {
+            testerX = player.location[0] + player.size[0] + player.stepSize;
         }
-        //Need To Develop
-        if (testerX > location[0] && testerX < location[0] + size[0]) {
-            System.out.println("X");
-            result = true;
-        }
-        return result;
-    }
 
-    public enum Direction {
-        LEFT,
-        RIGHT,
-        BOTTOM,
-        TOP;
+        if ((location[1] - size[1] < player.location[1]) && (location[1] > player.location[1] - player.size[1])) {
+            if (testerX > location[0] && testerX < location[0] + size[0]) {
+                System.out.println("Blocked by " + label);
+                return true;
+            }
+        }
+        return false;
     }
 }
