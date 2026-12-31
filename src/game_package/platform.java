@@ -19,7 +19,7 @@ public class Platform {
 
     public boolean isBlocked(Player player, boolean isLeft) {
         int testerX;
-        int margin = 10;
+        int margin = 5;
         if (isLeft) {
             testerX = player.location[0] - margin;
         } else {
@@ -28,7 +28,7 @@ public class Platform {
 
         if ((location[1] - size[1] < player.location[1]) && (location[1] > player.location[1] - player.size[1])) {
             if (testerX > location[0] && testerX < location[0] + size[0]) {
-                System.out.println("Blocked by " + label);
+                //System.out.println("Blocked by " + label);
                 return true;
             }
         }

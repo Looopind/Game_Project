@@ -124,22 +124,25 @@ public class drawFrame extends JFrame {
     }
 
     public void initPlayer() {
-        player = new Player(new int[] { WIDTH / 2, HEIGHT / 2 }, new int[] { 50, 100 }, 30);
+        player = new Player(new int[] { WIDTH / 2, HEIGHT / 2 }, new int[] { 50, 100 }, 25);
         addKeyListener(player.getKeySetting());
     }
 
     public void initPlatforms() {
-        Platform Ground = new Platform(new int[] { 0, HEIGHT }, new int[] { WIDTH, 50 }, "GROUND");
+        Platform Ground = new Platform(new int[] { -50, HEIGHT }, new int[] { WIDTH+100, 50 }, "GROUND");
         platforms.add(Ground);
 
-        Platform Frame_Left = new Platform(new int[] { 0, HEIGHT }, new int[] { 10, HEIGHT }, "L");
+        Platform Frame_Left = new Platform(new int[] { -30, HEIGHT }, new int[] { 30, HEIGHT }, "L");
         platforms.add(Frame_Left);
 
-        Platform Frame_Right = new Platform(new int[] { WIDTH - 10, HEIGHT }, new int[] { 10, HEIGHT }, "R");
+        Platform Frame_Right = new Platform(new int[] { WIDTH, HEIGHT }, new int[] { 30, HEIGHT }, "R");
         platforms.add(Frame_Right);
 
-        Platform platformC = new Platform(new int[] { 50, 550 }, new int[] { 200, 50 }, "C");
-        platforms.add(platformC);
+        Platform pA = new Platform(new int[] { 50, 550 }, new int[] { 200, 50 }, "pA");
+        platforms.add(pA);
+
+        Platform pB = new Platform(new int[] {600, 450}, new int[] {200, 50}, "pB");
+        platforms.add(pB);
     }
 
     public static void main(String[] args) {

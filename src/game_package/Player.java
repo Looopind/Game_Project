@@ -75,23 +75,23 @@ public class Player {
     }
 
     public void move(ArrayList<Platform> platforms) {
-        //Gravity
+        // Gravity  - Need To Fix
         for (Platform p : platforms) {
-            if (((p.location[1] - p.size[1] < location[1] + 5) && (p.location[1] > location[1] + 5))
-                    && ((location[0] > p.location[0]) && (location[0] < p.location[0] + p.size[0]))) {
+            if (((p.location[1] - p.size[1] < location[1] + 1) && (p.location[1] > location[1] + 1))
+                    && ((location[0] + size[0] > p.location[0]) && (location[0] < p.location[0] + p.size[0]))) {
                 isFalling = false;
                 vy = 0;
+                location[1] = p.location[1] - p.size[1] - 1;
                 break;
             }
             isFalling = true;
         }
-
         if (isFalling) {
             location[1] += vy;
             vy++;
         }
 
-        //Walk
+        // Walk
         if (isActing[0]) { // isLEFT
             for (Platform p : platforms) {
                 if (p.isBlocked(this, true)) {
@@ -101,6 +101,7 @@ public class Player {
             }
             location[0] -= stepSize;
         }
+
         if (isActing[1]) { // isRIGHT
             for (Platform p : platforms) {
                 if (p.isBlocked(this, false)) {
@@ -111,7 +112,7 @@ public class Player {
             location[0] += stepSize;
         }
 
-        //Jump
+        // Jump
         if (isActing[2] && isJumpable) { // isJump
             jump().start();
         }
@@ -122,9 +123,8 @@ public class Player {
             @Override
             public void run() {
                 isJumpable = false;
-                isFalling = false;
                 int a = 50;
-                for (int i = 0; i < 10; i++) {
+                for (int i = 0; i < 11; i++) {
                     location[1] -= a;
                     a -= 5;
                     try {
@@ -138,4 +138,6 @@ public class Player {
         });
         return jumpThread;
     }
+
+
 }
