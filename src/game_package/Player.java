@@ -12,6 +12,7 @@ public class Player {
     boolean[] isActing; // LEFT, RIGHT, JUMP
     boolean isJumpable;
     boolean isFalling;
+    boolean isJumping;
     int vy;
 
     public Player() {
@@ -75,20 +76,26 @@ public class Player {
     }
 
     public void move(ArrayList<Platform> platforms) {
-        // Gravity  - Need To Fix
+        // Gravity - Need To Fix
         for (Platform p : platforms) {
-            if (((p.location[1] - p.size[1] < location[1] + 1) && (p.location[1] > location[1] + 1))
+            if (((p.location[1] - p.size[1] < location[1] + 2) && (p.location[1] > location[1] + 2))
                     && ((location[0] + size[0] > p.location[0]) && (location[0] < p.location[0] + p.size[0]))) {
                 isFalling = false;
+                isJumpable = true;
                 vy = 0;
                 location[1] = p.location[1] - p.size[1] - 1;
                 break;
             }
             isFalling = true;
         }
-        if (isFalling) {
+        if (isFalling && !isJumping) {
+            isJumpable = false;
+            if (vy < 5) {
+                vy++;
+            } else {
+                vy = 5;
+            }
             location[1] += vy;
-            vy++;
         }
 
         // Walk
@@ -123,21 +130,21 @@ public class Player {
             @Override
             public void run() {
                 isJumpable = false;
-                int a = 50;
-                for (int i = 0; i < 11; i++) {
-                    location[1] -= a;
-                    a -= 5;
+                isJumping = true;
+                int up = 50;
+                for (int i = 0; i < 5; i++) {
+                    location[1] -= up;
+                    up -= 2;
                     try {
                         Thread.sleep(100);
                     } catch (Exception e) {
                         Thread.currentThread().interrupt();
                     }
                 }
-                isJumpable = true;
+                isJumping = false;
             }
         });
         return jumpThread;
     }
-
 
 }

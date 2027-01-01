@@ -3,14 +3,19 @@ package game_package;
 import java.awt.Button;
 import java.awt.Canvas;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Insets;
+import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.image.BufferedImage;
+import java.io.File;
 import java.util.ArrayList;
 
+import javax.imageio.ImageIO;
 import javax.swing.JFrame;
+import javax.swing.Timer;
 
 public class drawFrame extends JFrame {
     final int tick = 50; // millis
@@ -18,17 +23,21 @@ public class drawFrame extends JFrame {
     Canvas Screen;
     BufferedImage buffer;
     Graphics bg;
-    Thread gameLoop, paintLoop;
+    Timer paintLoop;
+    Thread gameLoop;
 
     Player player;
     ArrayList<Platform> platforms = new ArrayList<>();
+
+    BufferedImage BackgroundImg;
 
     public drawFrame(int width, int height) {
         WIDTH = width;
         HEIGHT = height;
 
         // Game_Components
-        gameLoop = new Thread(initLoop(tick));
+        gameLoop = new Thread(initGameLoop());
+        paintLoop = new Timer(tick, initPaintLoop());
         initPlatforms();
         initPlayer();
 
@@ -36,23 +45,29 @@ public class drawFrame extends JFrame {
         buffer = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
         bg = buffer.createGraphics();
         setVisible(true);
-        initFrame(getInsets());
+        initFrame(getInsets(), Toolkit.getDefaultToolkit().getScreenSize());
+        try {
+            BackgroundImg = ImageIO.read(new File("resources/img/Background.png"));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
         // Start the Game
         gameLoop.start();
+        paintLoop.start();
         System.out.println("GAME START");
     }
 
-    public void initFrame(Insets insets) {
+    public void initFrame(Insets insets, Dimension WindowSize) {
         // Frame
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setResizable(false);
-        setLocationRelativeTo(null);
         setTitle("THE GAME: Like SKULL");
         setLayout(null);
 
         // Accurate Size
         setSize(insets.left + WIDTH + insets.right, insets.top + HEIGHT + insets.bottom);
+        setLocation((WindowSize.width - getWidth()) / 2, (WindowSize.height - getHeight()) / 2);
         System.out.println("FRAME_SIZE: " + getWidth() + ", " + getHeight());
         Screen = new Canvas() {
             @Override
@@ -70,15 +85,14 @@ public class drawFrame extends JFrame {
         System.out.println("SCREEN_SIZE: " + Screen.getWidth() + ", " + Screen.getHeight());
         add(Screen);
 
-
         Button homeButton = new Button("Home");
-        homeButton.setBounds(WIDTH/2, HEIGHT/2, 30, 30);
+        homeButton.setBounds(WIDTH / 2, HEIGHT / 2, 30, 30);
         homeButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent arg0) {
                 System.out.println("Home");
-                player.location[0] = WIDTH/2;
-                player.location[1] = HEIGHT/2;
+                player.location[0] = WIDTH / 2;
+                player.location[1] = HEIGHT / 2;
             }
         });
         add(homeButton);
@@ -86,8 +100,7 @@ public class drawFrame extends JFrame {
 
     public void paintObjects() {
         // Background
-        bg.setColor(Color.GRAY);
-        bg.fillRect(0, 0, WIDTH, HEIGHT);
+        bg.drawImage(BackgroundImg, 0, 0, Screen);
 
         // Objects
         // platforms
@@ -106,14 +119,13 @@ public class drawFrame extends JFrame {
         Screen.repaint();
     }
 
-    public Runnable initLoop(int tick) {
+    public Runnable initGameLoop() {
         Runnable task = new Runnable() {
             public void run() {
                 while (true) {
                     player.move(platforms);
-                    paintObjects();
                     try {
-                        Thread.sleep(tick);
+                        gameLoop.sleep(10);
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
@@ -123,13 +135,24 @@ public class drawFrame extends JFrame {
         return task;
     }
 
+    public ActionListener initPaintLoop() {
+        ActionListener task = new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                // player.move(platforms);
+                paintObjects();
+            }
+        };
+        return task;
+    }
+
     public void initPlayer() {
-        player = new Player(new int[] { WIDTH / 2, HEIGHT / 2 }, new int[] { 50, 100 }, 25);
+        player = new Player(new int[] { WIDTH / 2, HEIGHT / 2 }, new int[] { 50, 100 }, 5);
         addKeyListener(player.getKeySetting());
     }
 
     public void initPlatforms() {
-        Platform Ground = new Platform(new int[] { -50, HEIGHT }, new int[] { WIDTH+100, 50 }, "GROUND");
+        Platform Ground = new Platform(new int[] { -50, HEIGHT }, new int[] { WIDTH + 100, 25 }, "GROUND");
         platforms.add(Ground);
 
         Platform Frame_Left = new Platform(new int[] { -30, HEIGHT }, new int[] { 30, HEIGHT }, "L");
@@ -138,14 +161,17 @@ public class drawFrame extends JFrame {
         Platform Frame_Right = new Platform(new int[] { WIDTH, HEIGHT }, new int[] { 30, HEIGHT }, "R");
         platforms.add(Frame_Right);
 
-        Platform pA = new Platform(new int[] { 50, 550 }, new int[] { 200, 50 }, "pA");
+        Platform pA = new Platform(new int[] { 50, 400 }, new int[] { 200, 50 }, "pA");
         platforms.add(pA);
 
-        Platform pB = new Platform(new int[] {600, 450}, new int[] {200, 50}, "pB");
+        Platform pB = new Platform(new int[] { 600, 450 }, new int[] { 200, 50 }, "pB");
         platforms.add(pB);
+
+        Platform pC = new Platform(new int[] { 100, 150 }, new int[] { 200, 50 }, "pC");
+        platforms.add(pC);
     }
 
     public static void main(String[] args) {
-        new drawFrame(1000, 650);
+        new drawFrame(960, 540);
     }
 }
