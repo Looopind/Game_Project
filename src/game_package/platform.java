@@ -17,16 +17,16 @@ public class Platform {
         this.label = label;
     }
 
-    public boolean isBlocked(Player player, boolean isLeft) {
+    public boolean isBlocked(Lives living, boolean isLeft) {
         int testerX;
         int margin = 5;
         if (isLeft) {
-            testerX = player.location[0] - margin;
+            testerX = living.location[0] - margin;
         } else {
-            testerX = player.location[0] + player.size[0] + margin;
+            testerX = living.location[0] + living.size[0] + margin;
         }
 
-        if ((location[1] - size[1] < player.location[1]) && (location[1] > player.location[1] - player.size[1])) {
+        if ((location[1] - size[1] < living.location[1]) && (location[1] > living.location[1] - living.size[1])) {
             if (testerX > location[0] && testerX < location[0] + size[0]) {
                 //System.out.println("Blocked by " + label);
                 return true;

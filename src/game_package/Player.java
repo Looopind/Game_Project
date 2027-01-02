@@ -4,38 +4,30 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 
-public class Player {
-    int[] location; // x, y -> Point of LeftBottom
-    int[] size; // width, height
-    int life;
-    int stepSize;
-    boolean[] isActing; // LEFT, RIGHT, JUMP
+public class Player extends Lives {
+    boolean Jump;
     boolean isJumpable;
-    boolean isFalling;
     boolean isJumping;
-    int vy;
 
     public Player() {
-        location = new int[] { 0, 0 };
-        size = new int[] { 50, 100 };
-        life = 0;
-        stepSize = 25;
-        isActing = new boolean[] { false, false, false };
+        super();
+        life = 100;
+        Jump = false;
         isJumpable = true;
         isFalling = true;
-        vy = 0;
-    }
-
-    public Player(int[] firstLocation, int[] playerSize, int stepSize) {
-        this();
-        location = firstLocation;
-        size = playerSize;
-        this.stepSize = stepSize;
+        name = "Player";
     }
 
     public Player(int[] firstLocation) {
         this();
         location = firstLocation;
+    }
+
+    public Player(int[] firstLocation, int[] playerSize, int stepSize, String NickName) {
+        this(firstLocation);
+        size = playerSize;
+        this.stepSize = stepSize;
+        name = NickName;
     }
 
     public KeyAdapter getKeySetting() {
@@ -44,14 +36,14 @@ public class Player {
             public void keyPressed(KeyEvent e) {
                 switch (e.getKeyCode()) {
                     case KeyEvent.VK_A: // LEFT
-                        isActing[0] = true;
+                        LeftRight[0] = true;
                         break;
                     case KeyEvent.VK_D: // RIGHT
-                        isActing[1] = true;
+                        LeftRight[1] = true;
                         break;
                     case KeyEvent.VK_SPACE: // JUMP
                         if (isJumpable) {
-                            isActing[2] = true;
+                            Jump = true;
                         }
                         break;
                 }
@@ -61,13 +53,13 @@ public class Player {
             public void keyReleased(KeyEvent e) {
                 switch (e.getKeyCode()) {
                     case KeyEvent.VK_A:
-                        isActing[0] = false;
+                        LeftRight[0] = false;
                         break;
                     case KeyEvent.VK_D:
-                        isActing[1] = false;
+                        LeftRight[1] = false;
                         break;
                     case KeyEvent.VK_SPACE:
-                        isActing[2] = false;
+                        Jump = false;
                         break;
                 }
             }
@@ -75,8 +67,8 @@ public class Player {
         return keySet;
     }
 
-    public void move(ArrayList<Platform> platforms) {
-        // Gravity - Need To Fix
+    @Override
+    public void Gravity(ArrayList<Platform> platforms) {
         for (Platform p : platforms) {
             if (((p.location[1] - p.size[1] < location[1] + 2) && (p.location[1] > location[1] + 2))
                     && ((location[0] + size[0] > p.location[0]) && (location[0] < p.location[0] + p.size[0]))) {
@@ -97,30 +89,14 @@ public class Player {
             }
             location[1] += vy;
         }
+    }
 
-        // Walk
-        if (isActing[0]) { // isLEFT
-            for (Platform p : platforms) {
-                if (p.isBlocked(this, true)) {
-                    isActing[0] = false;
-                    return;
-                }
-            }
-            location[0] -= stepSize;
-        }
-
-        if (isActing[1]) { // isRIGHT
-            for (Platform p : platforms) {
-                if (p.isBlocked(this, false)) {
-                    isActing[1] = false;
-                    return;
-                }
-            }
-            location[0] += stepSize;
-        }
+    @Override
+    public void move(ArrayList<Platform> platforms) {
+        super.move(platforms);
 
         // Jump
-        if (isActing[2] && isJumpable) { // isJump
+        if (Jump && isJumpable) {
             jump().start();
         }
     }

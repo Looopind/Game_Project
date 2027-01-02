@@ -28,6 +28,7 @@ public class drawFrame extends JFrame {
 
     Player player;
     ArrayList<Platform> platforms = new ArrayList<>();
+    ArrayList<Enemy> enemies = new ArrayList<>();
 
     BufferedImage BackgroundImg;
 
@@ -40,6 +41,7 @@ public class drawFrame extends JFrame {
         paintLoop = new Timer(tick, initPaintLoop());
         initPlatforms();
         initPlayer();
+        initEnemies();
 
         // Frame and Canvas
         buffer = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
@@ -111,8 +113,15 @@ public class drawFrame extends JFrame {
             bg.setColor(Color.BLACK);
             bg.drawString(platform.label, platform.location[0], platform.location[1]);
         }
+
+        // Enemies
+        for (Enemy enemy : enemies) {
+            bg.setColor(Color.RED);
+            bg.fillRect(enemy.location[0], enemy.location[1] - enemy.size[1], enemy.size[0], enemy.size[1]);
+        }
+
         // player
-        bg.setColor(Color.RED);
+        bg.setColor(Color.BLUE);
         bg.fillRect(player.location[0], player.location[1] - player.size[1], player.size[0], player.size[1]);
         // System.out.println("player: "+player.location[0]+", "+player.location[1]);
 
@@ -124,6 +133,10 @@ public class drawFrame extends JFrame {
             public void run() {
                 while (true) {
                     player.move(platforms);
+                    for(Enemy enemy : enemies) {
+                        enemy.move(platforms);
+                    }
+
                     try {
                         gameLoop.sleep(10);
                     } catch (Exception e) {
@@ -139,7 +152,6 @@ public class drawFrame extends JFrame {
         ActionListener task = new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                // player.move(platforms);
                 paintObjects();
             }
         };
@@ -147,7 +159,7 @@ public class drawFrame extends JFrame {
     }
 
     public void initPlayer() {
-        player = new Player(new int[] { WIDTH / 2, HEIGHT / 2 }, new int[] { 50, 100 }, 5);
+        player = new Player(new int[] { WIDTH / 2, HEIGHT / 2 }, new int[] { 50, 100 }, 5, "TestPlayer");
         addKeyListener(player.getKeySetting());
     }
 
@@ -169,6 +181,11 @@ public class drawFrame extends JFrame {
 
         Platform pC = new Platform(new int[] { 100, 150 }, new int[] { 200, 50 }, "pC");
         platforms.add(pC);
+    }
+
+    public void initEnemies() {
+        Enemy enemy0 = new Enemy(new int[] { WIDTH / 2, HEIGHT / 2 }, new int[] {50, 100}, 5, player);
+        enemies.add(enemy0);
     }
 
     public static void main(String[] args) {
